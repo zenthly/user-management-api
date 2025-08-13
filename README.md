@@ -1,51 +1,73 @@
-# User Management API
+# 🧑‍💻 User Management API
 
-## 📄 Description
-This is a full-stack user management system built with Node.js, Express, and MySQL. It includes user registration, login, authentication, profile management, admin dashboard, avatar upload, and password reset via email.
-
-## 🚀 Technologies Used
-- Node.js + Express
-- MySQL
-- JWT for authentication
-- Multer for file upload
-- Nodemailer for email
-- Chart.js for graphs
-- Toastify.js for notifications
-- HTML/CSS/JS frontend
-
-## 🛠 Setup Instructions
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/user-management-api.git
-   cd user-management-api
-   
----
-
-## 🧪 2. Automated Tests (Optional)
-
-Waba ushaka ko tugushyiriraho:
-- Jest + Supertest for backend testing?
-- Postman collection for API?
+A full-stack user management system built with **Node.js**, **Express**, and **MySQL**. It includes user registration, login, authentication, profile management, admin dashboard, avatar upload, and password reset via email.
 
 ---
 
-## 📦 3. Hosting
+## 🚀 Features
 
-Waba ushaka:
-- Render (free Node.js hosting)
-- Railway (easy backend deployment)
-- Vercel (for frontend only)
-
-Ndashobora kukwereka uko ubishyira online step-by-step.
+- ✅ User registration & login
+- 🔐 JWT-based authentication
+- 👤 Profile update & password change
+- 🖼️ Avatar upload (with Multer)
+- 📧 Password reset via email (Nodemailer)
+- 👑 Admin panel with:
+  - User list
+  - Search bar
+  - Export to CSV
+  - Role statistics (Chart.js)
+  - Multi-language support (EN/RW)
+  - Toast notifications (Toastify.js)
 
 ---
 
-## 🎓 4. Final Report or Presentation
+## 🛠 Technologies Used
 
-Waba ushaka:
-- PDF report ya project?
-- PowerPoint slides ya presentation?
-- GitHub repo yawe isukuye?
+| Backend | Frontend | Tools |
+|--------|----------|-------|
+| Node.js | HTML/CSS/JS | JWT |
+| Express.js | Chart.js | Multer |
+| MySQL | Toastify.js | Nodemailer |
+| bcrypt | Responsive CSS | dotenv |
 
-Mbwira icyo wifuza—nditeguye 100% ngo project yawe ibe pro pe 💼🚀
+---
+
+## 📁 Project Structure
+
+user-management-api/
+├── controllers/
+│   └── userController.js
+├── middlewares/
+│   └── auth.js
+├── routes/
+│   └── users.js
+├── public/
+│   ├── index.html
+│   ├── register.html
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── style.css
+│   └── dashboard.css
+├── uploads/
+├── database.js
+├── server.js
+├── .env
+├── package.json
+
+---
+
+## ⚙️ Setup Instructions
+
+1. **Clone the repo**  
+   `git clone https://github.com/zenthly/user-management-api.git`
+
+2. **Install dependencies**  
+   `npm install`
+
+3. **Create `.env` file**
+
+```env
+PORT=3000
+JWT_SECRET=your_jwt_secret
+EMAIL_USER=yourgmail@gmail.com
+EMAIL_PASS=yourgmailpassword
