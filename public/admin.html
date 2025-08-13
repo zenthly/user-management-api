@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+</head>
+<body>
+  <nav>
+    <ul>
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/dashboard.html">Dashboard</a></li>
+      <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+
+  <input type="text" id="searchInput" placeholder="Search users..." onkeyup="filterUsers()" />
+
+  <div class="container">
+    <h2>All Users</h2>
+    <canvas id="userChart" width="400" height="200"></canvas>
+    <table id="userTable">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="exportCSV()">Export CSV</button>
+
+    <div id="stats">
+      <p>Total Users: <span id="totalUsers">0</span></p>
+      <p>Admins: <span id="adminCount">0</span></p>
+    </div>
+
+    <select id="langSelect" onchange="switchLang(this.value)">
+      <option value="en">English</option>
+      <option value="rw">Kinyarwanda</option>
+    </select>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+
+    fetch('/users', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(users => {
+      const tbody = document.querySelector('#userTable tbody');
+      let total = 0;
+      let admins = 0;
+      let regulars = 0;
+
+      users.forEach(user => {
+        total++;
+        if (user.role === 'admin') admins++;
+        else regulars++;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${user.username}</td>
+          <td>${user.email}</td>
+          <td>${user.role}</td>
+          <td>
+            <button onclick="deleteUser(${user.id})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById('totalUsers').textContent = total;
+      document.getElementById('adminCount').textContent = admins;
+
+      const ctx = document.getElementById('userChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Admins', 'Regular Users'],
+          datasets: [{
+            label: 'User Roles',
+            data: [admins, regulars],
+            backgroundColor: ['#0077cc', '#00c6ff']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: 'User Role Distribution' }
+          }
+        }
+      });
+    });
+
+    function deleteUser(id) {
+      fetch(`/users/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      .then(res => res.json())
+      .then(result => {
+        Toastify({
+          text: result.message,
+          duration: 3000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "#ff4444"
+        }).showToast();
+        location.reload();
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/login.html';
+    }
+
+    function exportCSV() {
+      const rows = [['Username', 'Email', 'Role']];
+      document.querySelectorAll('#userTable tbody tr').forEach(row => {
+        const cols = Array.from(row.children).map(td => td.textContent);
+        rows.push(cols.slice(0, 3));
+      });
+
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'users.csv';
+      a.click();
+    }
+
+    function filterUsers() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('#userTable tbody tr').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(query) ? '' : 'none';
+      });
+    }
+
+    const translations = {
+      en: {
+        welcome: "Welcome",
+        totalUsers: "Total Users",
+        admins: "Admins"
+      },
+      rw: {
+        welcome: "Murakaza neza",
+        totalUsers: "Abakoresha bose",
+        admins: "Abayobozi"
+      }
+    };
+
+    function switchLang(lang) {
+      document.querySelector('h2').textContent = translations[lang].welcome;
+      document.querySelector('#stats p:nth-child(1)').innerHTML = `${translations[lang].totalUsers}: <span id="totalUsers">0</span>`;
+      document.querySelector('#stats p:nth-child(2)').innerHTML = `${translations[lang].admins}: <span id="adminCount">0</span>`;
+    }
+  </script>
+</body>
+</html>

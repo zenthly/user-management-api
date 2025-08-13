@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <nav>
+    <ul>
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/register.html">Register</a></li>
+      <li><a href="/login.html">Login</a></li>
+      <li><a href="/dashboard.html">Dashboard</a></li>
+      <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+<div id="spinner" style="display:none;">Loading...</div>
+
+  <div class="container">
+    <h1>Welcome, <span id="username">...</span> 👋</h1>
+    <p>Email: <span id="email">...</span></p>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+
+    fetch('/users/me', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(user => {
+      document.getElementById('username').textContent = user.username;
+      document.getElementById('email').textContent = user.email;
+    })
+    .catch(() => {
+      alert('Session expired or unauthorized.');
+      window.location.href = '/login.html';
+    });
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/login.html';
+    }
+    document.getElementById('spinner').style.display = 'block';
+document.getElementById('spinner').style.display = 'none';
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+</head>
+<body>
+  <nav>
+    <ul>
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/register.html">Register</a></li>
+      <li><a href="/login.html">Login</a></li>
+      <li><a href="/dashboard.html">Dashboard</a></li>
+    </ul>
+  </nav>
+  <div id="spinner" style="display:none;">Loading...</div>
+
+
+  <form id="loginForm">
+    <h2>Login</h2>
+    <input type="email" name="email" placeholder="Your email" required />
+    <input type="password" name="password" placeholder="Your password" required />
+    <button type="submit">Login</button>
+  </form>
+
+  <script>
+    document.getElementById('spinner').style.display = 'block';
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      const res = await fetch('/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+      if (res.ok) {
+        localStorage.setItem('token', result.token);
+        alert('Login successful!');
+        window.location.href = '/dashboard.html';
+      } else {
+        alert(result.error || 'Login failed.');
+      }
+    });
+
+    Toastify({
+  text: "Login successful!",
+  duration: 3000,
+  gravity: "top",
+  position: "right",
+  backgroundColor: "#0077cc"
+}).showToast();
+
+  </script>
+</body>
+</html>
